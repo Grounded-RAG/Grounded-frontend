@@ -35,7 +35,7 @@ const navGroups = [
 export function AppShell({ children, workspaceSlug }: { children: React.ReactNode; workspaceSlug?: string }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { auth, isLoading, signOut, workspaces, workspaceName, workspaceSlug: selectedSlug, setWorkspace } = useAuth();
+  const { auth, isLoading, authError, retryAuth, signOut, workspaces, workspaceName, workspaceSlug: selectedSlug, setWorkspace } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -47,12 +47,16 @@ export function AppShell({ children, workspaceSlug }: { children: React.ReactNod
   const expanded = isChat ? false : sidebarOpen;
 
   useEffect(() => {
-    if (!isLoading && !auth) router.replace("/login");
-  }, [auth, isLoading, router]);
+    if (!isLoading && !auth && !authError) router.replace("/login");
+  }, [auth, isLoading, authError, router]);
 
   useEffect(() => {
     if (workspace && workspace.workspace_id) setWorkspace(workspace.workspace_id, workspace.name, workspace.slug);
   }, [workspace?.workspace_id]);
+
+  if (authError && !isLoading) {
+    return <div className="grid min-h-screen place-content-center gap-4 p-6 text-center text-sm text-muted-foreground"><p role="alert">{authError}</p><button className="rounded-xl border border-border px-4 py-2 text-foreground" onClick={retryAuth}>Try again</button></div>;
+  }
 
   if (isLoading || !auth) {
     return <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Loading workspace...</div>;
@@ -78,7 +82,7 @@ export function AppShell({ children, workspaceSlug }: { children: React.ReactNod
                 const href = isExternal ? item.path : workspaceHref(effectiveSlug, item.path);
                 const active = !isExternal && pathname.startsWith(href);
                 return (
-                  <Link key={item.label} href={href} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined} onClick={() => setMobileOpen(false)} className={cn("group relative flex items-center gap-3 rounded-xl transition-all duration-200", expanded ? "h-10 px-3" : "mx-auto h-10 w-10 justify-center", active ? "bg-foreground/[0.04] font-semibold text-foreground shadow-sm" : "text-muted-foreground/80 hover:bg-foreground/[0.03] hover:text-foreground")}>
+                  <Link key={item.label} aria-label={item.label} href={href} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined} onClick={() => setMobileOpen(false)} className={cn("group relative flex items-center gap-3 rounded-xl transition-all duration-200", expanded ? "h-10 px-3" : "mx-auto h-10 w-10 justify-center", active ? "bg-foreground/[0.04] font-semibold text-foreground shadow-sm" : "text-muted-foreground/80 hover:bg-foreground/[0.03] hover:text-foreground")}>
                     {active && expanded && <span className="absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-foreground" />}
                     <Icon className={cn("shrink-0", expanded ? "h-[18px] w-[18px]" : "h-5 w-5")} />
                     {expanded && <span className="flex-1 truncate text-[13px]">{item.label}</span>}
@@ -118,7 +122,7 @@ export function AppShell({ children, workspaceSlug }: { children: React.ReactNod
               <Badge tone="accent" size="sm" className="hidden text-[10px] uppercase tracking-wider sm:flex">{auth.subscription_plan}</Badge>
               <div className="hidden h-4 w-px bg-border/40 sm:block" />
               <ThemeToggle />
-              <button onClick={() => { signOut(); router.push("/login"); }} className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground/80 transition-all duration-200 hover:bg-foreground/[0.05] hover:text-foreground"><LogOut className="h-4 w-4" /></button>
+              <button aria-label="Sign out" onClick={() => { signOut(); router.push("/login"); }} className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground/80 transition-all duration-200 hover:bg-foreground/[0.05] hover:text-foreground"><LogOut className="h-4 w-4" /></button>
             </div>
           </header>
         </div>

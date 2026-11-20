@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { authenticateWithApiKey, listWorkspaces } from "@/lib/api";
+import { ApiError, authenticateWithApiKey, listWorkspaces } from "@/lib/api";
 import type { AuthSmokeResponse, EmailAuthResponse, Workspace } from "@/lib/types";
 
 const API_KEY_STORAGE_KEY = "grounded_api_key";
@@ -24,6 +24,8 @@ interface AuthContextValue {
   apiKey: string | null;
   auth: AuthSmokeResponse | null;
   isLoading: boolean;
+  authError: string | null;
+  retryAuth: () => void;
   workspaces: Workspace[];
   workspaceId: string | null;
   workspaceName: string | null;
@@ -45,6 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [workspaceName, setWorkspaceName] = useState<string | null>(() => readStorage(WORKSPACE_NAME_STORAGE_KEY));
   const [workspaceSlug, setWorkspaceSlug] = useState<string | null>(() => readStorage(WORKSPACE_SLUG_STORAGE_KEY));
   const [isLoading, setIsLoading] = useState(Boolean(apiKey));
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
+  const retryAuth = useCallback(() => setRestoreAttempt((value) => value + 1), []);
 
   const setWorkspace = useCallback((nextWorkspaceId: string | null, nextWorkspaceName?: string | null, nextWorkspaceSlug?: string | null) => {
     setWorkspaceId(nextWorkspaceId);
@@ -75,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       setIsLoading(true);
+      setAuthError(null);
       try {
         const authenticated = await authenticateWithApiKey(apiKey);
         if (cancelled) return;
@@ -84,13 +90,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setWorkspaces(rows);
         const selected = rows.find((workspace) => workspace.workspace_id === workspaceId) ?? rows[0];
         if (selected) setWorkspace(selected.workspace_id, selected.name, selected.slug);
-      } catch {
+      } catch (error) {
         if (!cancelled) {
-          writeStorage(API_KEY_STORAGE_KEY, null);
-          setApiKey(null);
-          setAuth(null);
-          setWorkspaces([]);
-          setWorkspace(null);
+          if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+            writeStorage(API_KEY_STORAGE_KEY, null);
+            setApiKey(null);
+            setAuth(null);
+            setWorkspaces([]);
+            setWorkspace(null);
+          } else {
+            setAuthError("The app could not reconnect. Your sign-in is saved. Try again when the service is available.");
+          }
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -98,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     void restore();
     return () => { cancelled = true; };
-  }, [apiKey]);
+  }, [apiKey, restoreAttempt]);
 
   const signInWithApiKey = useCallback(async (rawApiKey: string) => {
     const trimmed = rawApiKey.trim();
@@ -117,6 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     writeStorage(API_KEY_STORAGE_KEY, response.api_key);
     setApiKey(response.api_key);
     setAuth(response);
+    setAuthError(null);
     setWorkspace(response.workspace_id, response.workspace_name, response.workspace_slug);
   }, [setWorkspace]);
 
@@ -124,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     writeStorage(API_KEY_STORAGE_KEY, null);
     setApiKey(null);
     setAuth(null);
+    setAuthError(null);
     setWorkspaces([]);
     setWorkspace(null);
   }, [setWorkspace]);
@@ -132,6 +144,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     apiKey,
     auth,
     isLoading,
+    authError,
+    retryAuth,
     workspaces,
     workspaceId,
     workspaceName,
@@ -141,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshWorkspaces,
     setWorkspace,
     signOut,
-  }), [apiKey, auth, isLoading, workspaces, workspaceId, workspaceName, workspaceSlug, signInWithApiKey, acceptEmailAuth, refreshWorkspaces, setWorkspace, signOut]);
+  }), [apiKey, auth, isLoading, authError, retryAuth, workspaces, workspaceId, workspaceName, workspaceSlug, signInWithApiKey, acceptEmailAuth, refreshWorkspaces, setWorkspace, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

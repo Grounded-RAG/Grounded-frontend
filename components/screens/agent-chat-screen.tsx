@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bot,
-  CheckCircle2,
   ChevronDown,
   Clock,
   FileText,
@@ -242,6 +241,8 @@ function MessageTrustReview({
 }) {
   const [expanded, setExpanded] = useState(false);
   const rating = feedback ?? run.feedback_rating ?? null;
+  const support = run.citations.length === 0 ? "insufficient" : run.support_summary;
+  const supportLabel = support === "grounded" ? "Cited answer" : support === "partial" ? "Partial support" : "No supported answer";
 
   return (
     <div className="mt-2 pl-2">
@@ -250,9 +251,8 @@ function MessageTrustReview({
           onClick={() => setExpanded(!expanded)}
           className="flex items-center gap-2 rounded-full border border-border/20 bg-foreground/[0.02] px-3 py-1.5 text-xs text-muted-foreground transition-all hover:bg-foreground/[0.04]"
         >
-          <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-500">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {Math.round(run.confidence_score * 100)}% Confidence
+          <span className={cn("flex items-center gap-1.5 font-medium", support === "insufficient" ? "text-red-500" : support === "partial" ? "text-amber-500" : "text-emerald-600 dark:text-emerald-500")}>
+            {supportLabel}
           </span>
           <div className="mx-1 h-3 w-px bg-border/40" />
           <span className="flex items-center gap-1.5">
@@ -506,9 +506,12 @@ export function AgentChatScreen({ id }: { id: string }) {
             // The streamed answer is already complete; keep local run details if hydration is delayed.
           }
           setRunById((current) => ({ ...current, [run.run_id]: run }));
+          // The send handler may have started before this conversation existed.
+          // Load by the returned ID instead of using its old, disabled query closure.
+          const completedMessages = await getConversationMessages(apiKey, event.data.conversation_id);
+          messagesQuery.setData(completedMessages);
           setConversationId(event.data.conversation_id);
           setLocalExchange(null);
-          await messagesQuery.reload();
           await conversationsQuery.reload();
         }
 
@@ -586,7 +589,7 @@ export function AgentChatScreen({ id }: { id: string }) {
       <div className="hidden w-72 shrink-0 flex-col border-r border-border/20 bg-foreground/[0.01] xl:flex">
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border/15 px-4">
           <h2 className="text-[13px] font-semibold text-foreground">Chat History</h2>
-          <button onClick={newConversation} className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/5">
+          <button aria-label="New conversation" onClick={newConversation} className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-foreground/5">
             <Plus className="h-4 w-4 text-foreground/70" />
           </button>
         </div>
@@ -626,6 +629,7 @@ export function AgentChatScreen({ id }: { id: string }) {
             <div>
               <h1 className="text-[14px] font-semibold leading-tight text-foreground">{agent?.name ?? "Agent"}</h1>
               <p className="text-[11px] leading-tight text-muted-foreground/70">{agent?.dataset_ids.length ?? 0} datasets connected</p>
+              {capabilitiesQuery.data?.answer_backend ? <p className="text-[11px] leading-tight text-muted-foreground" role="status">{capabilitiesQuery.data.answer_backend.label}{capabilitiesQuery.data.answer_backend.model ? `: ${capabilitiesQuery.data.answer_backend.model}` : ""}</p> : null}
             </div>
           </div>
         </div>
@@ -663,7 +667,7 @@ export function AgentChatScreen({ id }: { id: string }) {
                                 Working through the grounded pipeline
                               </div>
                             ) : (
-                              <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-foreground/90">{item.content}</p>
+                              <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-foreground/90">{item.content.split(/(\*\*[^*\n]+\*\*)/g).map((part, index) => part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2, -2)}</strong> : part)}</p>
                             )}
                           </div>
                           {msgRun ? (
@@ -707,7 +711,7 @@ export function AgentChatScreen({ id }: { id: string }) {
                     }
                   }}
                 />
-                <Button onClick={handleSend} disabled={isSending || !message.trim()} className="mb-0.5 h-10 w-10 shrink-0 rounded-full p-0 shadow-sm">
+                <Button aria-label="Send message" onClick={handleSend} disabled={isSending || !message.trim()} className="mb-0.5 h-10 w-10 shrink-0 rounded-full p-0 shadow-sm">
                   {isSending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="ml-0.5 h-4 w-4" />}
                 </Button>
               </div>

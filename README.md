@@ -15,7 +15,7 @@ The app is built with Next.js App Router, React, TypeScript, Tailwind CSS, and a
 - Create agents and connect them to datasets.
 - Chat with agents and review citations, confidence, support status, and workflow progress.
 - Submit feedback on agent answers.
-- View runs, usage, settings, team, billing, governance, feedback, and API key screens.
+- View runs, usage, settings, and API key screens.
 - Switch between light and dark themes.
 
 ## Tech Stack
@@ -190,10 +190,6 @@ Authenticated app routes:
 - `/app/usage` - usage
 - `/app/settings` - settings
 - `/app/api-keys` - API keys
-- `/app/billing` - billing
-- `/app/team` - team
-- `/app/feedback` - feedback
-- `/app/governance` - governance
 
 Workspace-scoped versions also exist under:
 

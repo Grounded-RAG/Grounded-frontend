@@ -1,12 +1,11 @@
 import { Card, CardHeader } from "@/components/ui/card";
-import { ConfidenceBadge, ModeBadge, SupportBadge, VerificationBadge } from "@/components/ui/status";
-import { ConfidenceMeter } from "@/components/ui/progress";
+import { ModeBadge, SupportBadge, VerificationBadge } from "@/components/ui/status";
 import type { Run } from "@/lib/types";
 
 const reasonLabels: Record<string, string> = {
   NO_GROUNDED_EVIDENCE: "No grounded evidence was found in the attached datasets.",
   INSUFFICIENT_SUPPORT: "Available sources only partially support this answer.",
-  LOW_CONFIDENCE_SUPPORT: "Confidence is low because supporting evidence is weak or sparse.",
+  LOW_CONFIDENCE_SUPPORT: "A legacy ranking score triggered this downgrade. That score was not a calibrated measure of factual support.",
   QUERY_REQUIRES_CLARIFICATION: "The question needs more context before a reliable answer can be produced.",
   INSUFFICIENT_QUERY_ALIGNMENT: "Retrieved evidence does not align cleanly with the question.",
 };
@@ -16,16 +15,16 @@ export function TrustPanel({ run }: { run: Run }) {
     <Card variant="glass">
       <CardHeader title="Trust review" eyebrow="Grounding" />
 
-      {/* Confidence meter + badges */}
+      {/* Report source/verification outcomes, not an uncalibrated percentage. */}
       <div className="flex items-start gap-4">
-        <ConfidenceMeter score={run.confidence_score} />
         <div className="flex flex-1 flex-wrap gap-1.5">
-          <ConfidenceBadge label={run.confidence_label} score={run.confidence_score} />
           <SupportBadge support={run.support_summary} />
           <VerificationBadge status={run.verification_status} />
           {run.selected_mode && <ModeBadge mode={run.selected_mode} />}
         </div>
       </div>
+
+      <p className="mt-3 text-xs text-muted-foreground">Citations show the source passages used. Checks are not a probability that every claim is correct.</p>
 
       {/* Details */}
       <dl className="mt-5 grid gap-4 text-sm">

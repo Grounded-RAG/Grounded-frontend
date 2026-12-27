@@ -31,16 +31,16 @@ export function ConfidenceBadge({ label, score }: { label: ConfidenceLabel; scor
 export function VerificationBadge({ status }: { status: VerificationStatus }) {
   return (
     <Badge tone={status === "passed" ? "success" : "warn"} dot>
-      {status === "passed" ? "Verified" : "Degraded"}
+      {status === "passed" ? "Checks passed" : "Needs review"}
     </Badge>
   );
 }
 
 export function SupportBadge({ support }: { support: SupportSummary }) {
   const config: Record<SupportSummary, { label: string; tone: "success" | "warn" | "danger" }> = {
-    grounded: { label: "Grounded", tone: "success" },
+    grounded: { label: "Cited answer", tone: "success" },
     partial: { label: "Partial support", tone: "warn" },
-    insufficient: { label: "Insufficient", tone: "danger" },
+    insufficient: { label: "No supported answer", tone: "danger" },
   };
   const { label, tone } = config[support];
   return <Badge tone={tone} dot>{label}</Badge>;

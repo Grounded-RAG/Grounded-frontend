@@ -71,6 +71,20 @@ npm run dev
 http://localhost:3000
 ```
 
+### Connecting to the local Docker backend
+
+The API defaults to `http://localhost:8000`. If another app uses port 3000, run:
+
+```bash
+npm run dev -- --hostname 127.0.0.1 --port 3001
+```
+
+Allow `http://localhost:3001` in the backend's `CORS_ALLOWED_ORIGINS` and set
+`FRONTEND_URL=http://localhost:3001`. Start both the backend and its ingestion
+worker; uploads stay queued without the worker. For free local checks, use
+`GENERATOR_BACKEND=local_grounded_v1`, `EMBEDDING_BACKEND=local_hash_v1`, and
+`ENTERPRISE_RERANKER_BACKEND=stub` on both services, with provider API keys unset.
+
 ## Available Scripts
 
 ```bash
@@ -95,7 +109,16 @@ Runs TypeScript checks without emitting files.
 npm run lint
 ```
 
-Runs the configured Next.js lint command.
+Runs ESLint with the Next.js and TypeScript configurations. Existing React
+compiler migration diagnostics are warnings; this app currently uses React 18.
+
+```bash
+npm test
+```
+
+Runs local regression tests for ingestion polling, the first streamed chat
+answer, and run-history search. API responses in these tests are mocked; no
+model provider is called.
 
 ## Environment Variables
 

@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="text-center">
         <BrandMark size="lg" />
         <h1 className="mt-8 text-4xl font-bold text-foreground">Page not found</h1>
-        <p className="mt-3 text-muted-foreground">The page you're looking for doesn't exist or has been moved.</p>
+        <p className="mt-3 text-muted-foreground">The page you&apos;re looking for doesn&apos;t exist or has been moved.</p>
         <Link href="/" className="mt-6 inline-block">
           <Button>Back to home</Button>
         </Link>

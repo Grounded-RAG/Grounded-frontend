@@ -82,7 +82,7 @@ export function LoginScreen() {
             </Button>
           </form>
         </div>
-        <p className="mt-8 text-center text-sm text-muted-foreground">Don't have an account? <Link href="/sign-up" className="font-medium text-foreground underline-offset-4 hover:underline">Sign up</Link></p>
+        <p className="mt-8 text-center text-sm text-muted-foreground">Don&apos;t have an account? <Link href="/sign-up" className="font-medium text-foreground underline-offset-4 hover:underline">Sign up</Link></p>
       </div>
     </main>
   );

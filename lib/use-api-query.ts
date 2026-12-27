@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-export function useApiQuery<T>(loader: () => Promise<T>, deps: React.DependencyList, enabled = true) {
+interface QueryOptions<T> {
+  pollIntervalMs?: number;
+  shouldPoll?: (data: T) => boolean;
+}
+
+export function useApiQuery<T>(loader: () => Promise<T>, deps: React.DependencyList, enabled = true, options: QueryOptions<T> = {}) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(enabled);
@@ -27,6 +32,13 @@ export function useApiQuery<T>(loader: () => Promise<T>, deps: React.DependencyL
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  const { pollIntervalMs = 0, shouldPoll } = options;
+  useEffect(() => {
+    if (!enabled || isLoading || data === null || pollIntervalMs <= 0 || !shouldPoll?.(data)) return;
+    const timer = setTimeout(() => { void reload(); }, pollIntervalMs);
+    return () => clearTimeout(timer);
+  }, [data, enabled, isLoading, pollIntervalMs, reload, shouldPoll]);
 
   return { data, error, isLoading, reload, setData };
 }

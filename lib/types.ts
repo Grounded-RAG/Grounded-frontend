@@ -245,6 +245,7 @@ export interface FeatureCapability {
 }
 
 export interface CapabilitiesResponse {
+  answer_backend?: { kind: "extractive" | "language_model"; label: string; model: string | null } | null;
   subscription_plan: string;
   max_execution_tier: ExecutionTier;
   default_mode: UserFacingMode;

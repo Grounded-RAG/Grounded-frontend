@@ -1,5 +1,5 @@
 import { Card, CardHeader } from "@/components/ui/card";
-import { ModeBadge, SupportBadge, VerificationBadge } from "@/components/ui/status";
+import { citationPlace, ModeBadge, SupportBadge, VerificationBadge } from "@/components/ui/status";
 import type { Run } from "@/lib/types";
 
 const reasonLabels: Record<string, string> = {
@@ -7,6 +7,7 @@ const reasonLabels: Record<string, string> = {
   INSUFFICIENT_SUPPORT: "Available sources only partially support this answer.",
   LOW_CONFIDENCE_SUPPORT: "A legacy ranking score triggered this downgrade. That score was not a calibrated measure of factual support.",
   QUERY_REQUIRES_CLARIFICATION: "The question needs more context before a reliable answer can be produced.",
+  SOURCE_PREVIEW_ONLY: "No language model is connected, so these are source passages, not a checked answer.",
   INSUFFICIENT_QUERY_ALIGNMENT: "Retrieved evidence does not align cleanly with the question.",
 };
 
@@ -18,7 +19,7 @@ export function TrustPanel({ run }: { run: Run }) {
       {/* Report source/verification outcomes, not an uncalibrated percentage. */}
       <div className="flex items-start gap-4">
         <div className="flex flex-1 flex-wrap gap-1.5">
-          <SupportBadge support={run.support_summary} />
+          <SupportBadge support={run.support_summary} reasons={run.degraded_reasons} citationCount={run.citations.length} />
           <VerificationBadge status={run.verification_status} />
           {run.selected_mode && <ModeBadge mode={run.selected_mode} />}
         </div>
@@ -47,7 +48,7 @@ export function TrustPanel({ run }: { run: Run }) {
                   <span className="mr-1.5 text-muted-foreground">❝</span>
                   {citation.quote}
                   <span className="ml-1 text-[10px] text-muted-foreground">
-                    — chunk {citation.chunk_index}
+                    — {citationPlace(citation)}
                   </span>
                 </blockquote>
               ))

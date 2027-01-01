@@ -50,7 +50,6 @@ export interface Dataset {
   sensitivity_level: SensitivityLevel | string;
   freshness_profile: FreshnessProfile | string;
   min_execution_tier: ExecutionTier;
-  allow_web_fallback: boolean;
   allow_internal_model_retrieval: boolean;
   created_at: string;
 }
@@ -111,6 +110,8 @@ export interface Citation {
   chunk_id: string;
   document_id: string;
   chunk_index: number;
+  page_start?: number | null;
+  page_end?: number | null;
   quote: string;
 }
 

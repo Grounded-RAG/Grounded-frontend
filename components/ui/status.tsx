@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type {
+  Citation,
   ConfidenceLabel,
   DocumentStatus,
   IngestionJobStatus,
@@ -36,13 +37,28 @@ export function VerificationBadge({ status }: { status: VerificationStatus }) {
   );
 }
 
-export function SupportBadge({ support }: { support: SupportSummary }) {
-  const config: Record<SupportSummary, { label: string; tone: "success" | "warn" | "danger" }> = {
-    grounded: { label: "Cited answer", tone: "success" },
-    partial: { label: "Partial support", tone: "warn" },
-    insufficient: { label: "No supported answer", tone: "danger" },
-  };
-  const { label, tone } = config[support];
+const supportConfig: Record<SupportSummary, { label: string; tone: "success" | "warn" | "danger" }> = {
+  grounded: { label: "Cited answer", tone: "success" },
+  partial: { label: "Partial support", tone: "warn" },
+  insufficient: { label: "No supported answer", tone: "danger" },
+};
+
+export function supportStatus(support: SupportSummary, reasons: string[], citationCount: number) {
+  if (reasons.includes("SOURCE_PREVIEW_ONLY")) return { label: "Source preview, not a checked answer", tone: "warn" as const };
+  if (citationCount > 0) return supportConfig[support];
+  if (reasons.includes("INSUFFICIENT_SUPPORT") || reasons.includes("NO_GROUNDED_EVIDENCE")) {
+    return { label: "Not found in your documents", tone: "danger" as const };
+  }
+  return supportConfig.insufficient;
+}
+
+export function citationPlace({ page_start, page_end, chunk_index }: Citation) {
+  if (!page_start) return `Passage ${chunk_index + 1}`;
+  return page_end && page_end !== page_start ? `Pages ${page_start}–${page_end}` : `Page ${page_start}`;
+}
+
+export function SupportBadge({ support, reasons, citationCount }: { support: SupportSummary; reasons: string[]; citationCount: number }) {
+  const { label, tone } = supportStatus(support, reasons, citationCount);
   return <Badge tone={tone} dot>{label}</Badge>;
 }
 

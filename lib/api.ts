@@ -140,7 +140,6 @@ export function createDataset(apiKey: string, payload: {
   sensitivity_level?: string;
   freshness_profile?: string;
   min_execution_tier?: string;
-  allow_web_fallback?: boolean;
   allow_internal_model_retrieval?: boolean;
 }) {
   return request<Dataset>("/v1/datasets", apiKey, jsonInit("POST", payload));

@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { citationPlace, supportStatus } from "@/components/ui/status";
 import { ChatFeedbackModal } from "@/components/screens/chat-feedback-modal";
 import {
   createAgentConversation,
@@ -241,8 +242,7 @@ function MessageTrustReview({
 }) {
   const [expanded, setExpanded] = useState(false);
   const rating = feedback ?? run.feedback_rating ?? null;
-  const support = run.citations.length === 0 ? "insufficient" : run.support_summary;
-  const supportLabel = support === "grounded" ? "Cited answer" : support === "partial" ? "Partial support" : "No supported answer";
+  const support = supportStatus(run.support_summary, run.degraded_reasons, run.citations.length);
 
   return (
     <div className="mt-2 pl-2">
@@ -251,8 +251,8 @@ function MessageTrustReview({
           onClick={() => setExpanded(!expanded)}
           className="flex items-center gap-2 rounded-full border border-border/20 bg-foreground/[0.02] px-3 py-1.5 text-xs text-muted-foreground transition-all hover:bg-foreground/[0.04]"
         >
-          <span className={cn("flex items-center gap-1.5 font-medium", support === "insufficient" ? "text-red-500" : support === "partial" ? "text-amber-500" : "text-emerald-600 dark:text-emerald-500")}>
-            {supportLabel}
+          <span className={cn("flex items-center gap-1.5 font-medium", support.tone === "danger" ? "text-red-500" : support.tone === "warn" ? "text-amber-500" : "text-emerald-600 dark:text-emerald-500")}>
+            {support.label}
           </span>
           <div className="mx-1 h-3 w-px bg-border/40" />
           <span className="flex items-center gap-1.5">
@@ -316,7 +316,7 @@ function MessageTrustReview({
                       <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-foreground/10 text-[10px] font-bold text-foreground">{index + 1}</div>
                       <div>
                         <p className="text-[13px] leading-relaxed text-foreground/90">&ldquo;{cite.quote}&rdquo;</p>
-                        <p className="mt-1 text-[11px] text-muted-foreground">Chunk {cite.chunk_index} · {cite.document_id}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">{citationPlace(cite)} · {cite.document_id}</p>
                       </div>
                     </div>
                   ))}
@@ -688,7 +688,8 @@ export function AgentChatScreen({ id }: { id: string }) {
                 );
               })
             )}
-            <div ref={scrollRef} />
+            {/* The margin keeps the last answer above the progress row and the input box. */}
+            <div ref={scrollRef} className="scroll-mb-56" />
           </div>
         </div>
 

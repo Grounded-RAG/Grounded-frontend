@@ -59,6 +59,7 @@ test(`the first answer persists and ${support} support (${reason ?? "no reason"}
     assert.equal(renderer.root.findAllByType("strong").length, 1, "model emphasis should render without literal Markdown markers");
     assert.ok(view.includes("Local extractive mode — no language model"));
     assert.ok(view.includes(label));
+    assert.equal(renderer.root.findAll((node) => node.type === "div" && node.props.className === "scroll-mb-56").length, 1, "auto-scroll must leave room for the progress row");
     assert.ok(!view.includes("% Evidence score"));
     assert.ok(!view.includes("90%"));
     assert.ok(view.includes(tone), "partial or insufficient support should not appear green");

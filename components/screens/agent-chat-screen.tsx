@@ -688,7 +688,8 @@ export function AgentChatScreen({ id }: { id: string }) {
                 );
               })
             )}
-            <div ref={scrollRef} />
+            {/* The margin keeps the last answer above the progress row and the input box. */}
+            <div ref={scrollRef} className="scroll-mb-56" />
           </div>
         </div>
 

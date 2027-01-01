@@ -16,7 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supportStatus } from "@/components/ui/status";
+import { citationPlace, supportStatus } from "@/components/ui/status";
 import { ChatFeedbackModal } from "@/components/screens/chat-feedback-modal";
 import {
   createAgentConversation,
@@ -316,7 +316,7 @@ function MessageTrustReview({
                       <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-foreground/10 text-[10px] font-bold text-foreground">{index + 1}</div>
                       <div>
                         <p className="text-[13px] leading-relaxed text-foreground/90">&ldquo;{cite.quote}&rdquo;</p>
-                        <p className="mt-1 text-[11px] text-muted-foreground">Chunk {cite.chunk_index} · {cite.document_id}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">{citationPlace(cite)} · {cite.document_id}</p>
                       </div>
                     </div>
                   ))}

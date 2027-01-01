@@ -1,5 +1,5 @@
 import { Card, CardHeader } from "@/components/ui/card";
-import { ModeBadge, SupportBadge, VerificationBadge } from "@/components/ui/status";
+import { citationPlace, ModeBadge, SupportBadge, VerificationBadge } from "@/components/ui/status";
 import type { Run } from "@/lib/types";
 
 const reasonLabels: Record<string, string> = {
@@ -48,7 +48,7 @@ export function TrustPanel({ run }: { run: Run }) {
                   <span className="mr-1.5 text-muted-foreground">❝</span>
                   {citation.quote}
                   <span className="ml-1 text-[10px] text-muted-foreground">
-                    — chunk {citation.chunk_index}
+                    — {citationPlace(citation)}
                   </span>
                 </blockquote>
               ))

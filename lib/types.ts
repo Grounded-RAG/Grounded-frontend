@@ -111,6 +111,8 @@ export interface Citation {
   chunk_id: string;
   document_id: string;
   chunk_index: number;
+  page_start?: number | null;
+  page_end?: number | null;
   quote: string;
 }
 

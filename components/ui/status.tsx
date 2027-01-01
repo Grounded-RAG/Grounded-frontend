@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type {
+  Citation,
   ConfidenceLabel,
   DocumentStatus,
   IngestionJobStatus,
@@ -49,6 +50,11 @@ export function supportStatus(support: SupportSummary, reasons: string[], citati
     return { label: "Not found in your documents", tone: "danger" as const };
   }
   return supportConfig.insufficient;
+}
+
+export function citationPlace({ page_start, page_end, chunk_index }: Citation) {
+  if (!page_start) return `Passage ${chunk_index + 1}`;
+  return page_end && page_end !== page_start ? `Pages ${page_start}–${page_end}` : `Page ${page_start}`;
 }
 
 export function SupportBadge({ support, reasons, citationCount }: { support: SupportSummary; reasons: string[]; citationCount: number }) {

@@ -6,14 +6,21 @@ import { AgentChatScreen } from "../components/screens/agent-chat-screen";
 import { AuthProvider, useAuth } from "../lib/auth";
 import type { EmailAuthResponse } from "../lib/types";
 
-for (const support of ["partial", "insufficient"] as const) {
-test(`the first answer persists and ${support} support is not green`, async (t) => {
+const cases = [
+  { support: "partial", reason: null, cited: true, label: "Partial support", tone: "text-amber-500" },
+  { support: "insufficient", reason: null, cited: false, label: "No supported answer", tone: "text-red-500" },
+  { support: "insufficient", reason: "INSUFFICIENT_SUPPORT", cited: false, label: "Not found in your documents", tone: "text-red-500" },
+  { support: "insufficient", reason: "GENERATION_PROVIDER_FAILED", cited: false, label: "No supported answer", tone: "text-red-500" },
+  { support: "insufficient", reason: "SOURCE_PREVIEW_ONLY", cited: true, label: "Source preview, not a checked answer", tone: "text-amber-500" },
+] as const;
+for (const { support, reason, cited, label, tone } of cases) {
+test(`the first answer persists and ${support} support (${reason ?? "no reason"}) is labelled honestly`, async (t) => {
   const answer = "**29 February 2024** [E001]";
   const messages = [
     { message_id: "m1", conversation_id: "c1", role: "user", content: "When did Mira complete the workshop?", created_at: "2026-11-18T12:00:00Z" },
     { message_id: "m2", conversation_id: "c1", role: "assistant", content: answer, run_id: "r1", created_at: "2026-11-18T12:00:00Z" },
   ];
-  const run = { run_id: "r1", conversation_id: "c1", answer, citations: support === "partial" ? [{ citation_id: "E001", quote: "Supported excerpt", document_id: "doc1", chunk_index: 0 }] : [], degraded_reasons: [], confidence_score: support === "partial" ? 0.9 : 0, support_summary: support, stage_latencies_ms: {} };
+  const run = { run_id: "r1", conversation_id: "c1", answer, citations: cited ? [{ citation_id: "E001", quote: "Supported excerpt", document_id: "doc1", chunk_index: 0 }] : [], degraded_reasons: reason ? [reason] : [], confidence_score: support === "partial" ? 0.9 : 0, support_summary: support, stage_latencies_ms: {} };
   let finished = false;
   let stream!: ReadableStreamDefaultController<Uint8Array>;
   t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -51,10 +58,10 @@ test(`the first answer persists and ${support} support is not green`, async (t) 
     assert.ok(view.includes("29 February 2024"), "completed first answer disappeared from chat");
     assert.equal(renderer.root.findAllByType("strong").length, 1, "model emphasis should render without literal Markdown markers");
     assert.ok(view.includes("Local extractive mode — no language model"));
-    assert.ok(view.includes(support === "partial" ? "Partial support" : "No supported answer"));
+    assert.ok(view.includes(label));
     assert.ok(!view.includes("% Evidence score"));
     assert.ok(!view.includes("90%"));
-    assert.ok(view.includes(support === "partial" ? "text-amber-500" : "text-red-500"), "partial or insufficient support should not appear green");
+    assert.ok(view.includes(tone), "partial or insufficient support should not appear green");
   } finally {
     act(() => renderer?.unmount());
   }

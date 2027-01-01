@@ -50,7 +50,6 @@ export interface Dataset {
   sensitivity_level: SensitivityLevel | string;
   freshness_profile: FreshnessProfile | string;
   min_execution_tier: ExecutionTier;
-  allow_web_fallback: boolean;
   allow_internal_model_retrieval: boolean;
   created_at: string;
 }
